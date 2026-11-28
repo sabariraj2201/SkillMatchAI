@@ -1,0 +1,6 @@
+Flask
+PyMuPDF
+scikit-learn
+numpy
+pandas
+reportlab

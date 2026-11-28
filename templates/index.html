@@ -1,0 +1,102 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SkillMatch AI | Resume Analyzer</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">SkillMatch <span>AI</span></div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+        </nav>
+    </header>
+
+    <main class="hero">
+
+        <div class="hero-content">
+
+            <div class="tagline">AI POWERED CAREER TOOL</div>
+
+            <h1>
+                Find Your <span>Perfect</span><br>
+                Job Match
+            </h1>
+
+            <p class="description">
+                Analyze your resume with Artificial Intelligence.
+                Discover matching skills, identify skill gaps and
+                improve your career opportunities.
+            </p>
+
+            <div class="upload-card">
+
+                <h2>Analyze Your Resume</h2>
+
+                <p class="card-description">
+                    Upload your resume and enter the job description.
+                </p>
+
+                {% if error %}
+                    <div class="error-message">{{ error }}</div>
+                {% endif %}
+
+                <form action="/analyze" method="POST"
+                      enctype="multipart/form-data"
+                      id="analyzeForm">
+
+                    <label for="resume">Upload Resume (PDF)</label>
+
+                    <input
+                        type="file"
+                        id="resume"
+                        name="resume"
+                        accept=".pdf,application/pdf"
+                        required
+                    >
+
+                    <label for="job_description">
+                        Job Description
+                    </label>
+
+                    <textarea
+                        id="job_description"
+                        name="job_description"
+                        placeholder="Paste the job description here..."
+                        rows="7"
+                        required
+                    ></textarea>
+
+                    <button type="submit" id="analyzeButton">
+                        Analyze Resume
+                    </button>
+
+                </form>
+
+                <p class="privacy-note">
+                    Your uploaded resume is deleted after analysis.
+                </p>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        <p>© 2026 SkillMatch AI | Intelligent Resume Analyzer</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>

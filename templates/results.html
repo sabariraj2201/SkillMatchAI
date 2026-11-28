@@ -1,0 +1,294 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analysis Results | SkillMatch AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            SkillMatch <span>AI</span>
+        </div>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/about">About</a>
+        </nav>
+
+    </header>
+
+
+    <main class="results-container">
+
+        <!-- Page Heading -->
+
+        <div class="results-heading">
+
+            <div class="tagline">
+                AI ANALYSIS COMPLETED
+            </div>
+
+            <h1>
+                Your Resume <span>Results</span>
+            </h1>
+
+            <p>
+                Here is the comparison between your resume
+                and the job description.
+            </p>
+
+        </div>
+
+
+        <!-- Resume Match Score -->
+
+        <section class="result-card score-card">
+
+            <h2>Resume Match Score</h2>
+
+            <div class="score-circle"
+                 style="--score: {{ result.score }}">
+
+                <div class="score-inner">
+
+                    <strong>{{ result.score }}%</strong>
+
+                    <span>Match Score</span>
+
+                </div>
+
+            </div>
+
+            <p class="score-description">
+                This score is an indicative comparison based on
+                identified skills and text similarity. It does not
+                predict hiring decisions.
+            </p>
+
+        </section>
+
+
+        <!-- Skill Summary -->
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+
+                <h3>{{ result.resume_skills|length }}</h3>
+
+                <p>Resume Skills</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>{{ result.matched_skills|length }}</h3>
+
+                <p>Matched Skills</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>{{ result.missing_skills|length }}</h3>
+
+                <p>Missing Skills</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- Skill Coverage Visualization -->
+
+        <section class="result-card">
+
+            <h2>Skill Coverage Analysis</h2>
+
+            <p class="coverage-description">
+                Percentage of identified job skills available
+                in your resume.
+            </p>
+
+            {% set total = result.required_skills|length %}
+            {% set matched = result.matched_skills|length %}
+            {% set coverage = (matched / total * 100) if total > 0 else 0 %}
+
+            <div class="coverage-info">
+
+                <span>Required Skills Coverage</span>
+
+                <strong>
+                    {{ "%.1f"|format(coverage) }}%
+                </strong>
+
+            </div>
+
+            <div class="coverage-track">
+
+                <div class="coverage-fill"
+                     style="width: {{ coverage }}%">
+                </div>
+
+            </div>
+
+            <div class="coverage-details">
+
+                <span>Matched: {{ matched }}</span>
+
+                <span>Required: {{ total }}</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- Matched Skills -->
+
+        <section class="result-card">
+
+            <h2>Matched Skills</h2>
+
+            <div class="skills-list">
+
+                {% for skill in result.matched_skills %}
+
+                    <span class="skill-tag matched">
+                        {{ skill }}
+                    </span>
+
+                {% else %}
+
+                    <p>No matching skills identified.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Missing Skills -->
+
+        <section class="result-card">
+
+            <h2>Skills to Improve</h2>
+
+            <div class="skills-list">
+
+                {% for skill in result.missing_skills %}
+
+                    <span class="skill-tag missing">
+                        {{ skill }}
+                    </span>
+
+                {% else %}
+
+                    <p>No missing skills identified.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- Resume Skills -->
+
+        <section class="result-card">
+
+            <h2>Skills Found in Your Resume</h2>
+
+            <div class="skills-list">
+
+                {% for skill in result.resume_skills %}
+
+                    <span class="skill-tag">
+                        {{ skill }}
+                    </span>
+
+                {% else %}
+
+                    <p>No known skills were identified.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <!-- AI Recommendations -->
+
+        <section class="result-card">
+
+            <h2>AI Recommendations</h2>
+
+            <ul class="recommendations">
+
+                {% for recommendation in result.recommendations %}
+
+                    <li>{{ recommendation }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+
+        <!-- Download PDF Report -->
+
+        <div class="download-section">
+
+            <a href="{{ url_for('download_report') }}"
+               class="download-button">
+
+                Download Analysis Report (PDF)
+
+            </a>
+
+        </div>
+
+
+        <!-- Back Button -->
+
+        <div class="back-button">
+
+            <a href="/">
+                Analyze Another Resume
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <p>
+            © 2026 SkillMatch AI |
+            Intelligent Resume Analyzer
+        </p>
+
+    </footer>
+
+</body>
+
+</html>
