@@ -16,7 +16,7 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer,
-    HRFlowable
+    HRFlowable, KeepInFrame
 )
 
 from analyzer import extract_text_from_pdf, analyze_resume
@@ -139,13 +139,14 @@ def download_report():
 
     buffer = BytesIO()
 
+    # Compact A4 layout
     document = SimpleDocTemplate(
         buffer,
         pagesize=A4,
-        rightMargin=20 * mm,
-        leftMargin=20 * mm,
-        topMargin=20 * mm,
-        bottomMargin=20 * mm
+        rightMargin=15 * mm,
+        leftMargin=15 * mm,
+        topMargin=12 * mm,
+        bottomMargin=12 * mm
     )
 
     styles = getSampleStyleSheet()
@@ -154,74 +155,97 @@ def download_report():
         "ReportTitle",
         parent=styles["Title"],
         textColor=colors.HexColor("#2563EB"),
-        fontSize=22,
-        spaceAfter=12
+        fontSize=20,
+        leading=23,
+        alignment=1,
+        spaceAfter=3
+    )
+
+    subtitle_style = ParagraphStyle(
+        "Subtitle",
+        parent=styles["Normal"],
+        fontSize=10,
+        leading=12,
+        alignment=1,
+        textColor=colors.HexColor("#475569"),
+        spaceAfter=7
     )
 
     heading_style = ParagraphStyle(
         "SectionHeading",
         parent=styles["Heading2"],
         textColor=colors.HexColor("#1D4ED8"),
-        spaceBefore=12,
-        spaceAfter=6
+        fontSize=10,
+        leading=12,
+        spaceBefore=5,
+        spaceAfter=2
     )
 
-    body_style = styles["BodyText"]
+    body_style = ParagraphStyle(
+        "CompactBody",
+        parent=styles["BodyText"],
+        fontSize=8.5,
+        leading=11,
+        spaceAfter=2
+    )
+
+    small_style = ParagraphStyle(
+        "SmallText",
+        parent=styles["BodyText"],
+        fontSize=7,
+        leading=9,
+        textColor=colors.HexColor("#475569")
+    )
 
     content = []
 
+    # Report title
     content.append(
         Paragraph("SkillMatch AI", title_style)
     )
 
     content.append(
-        Paragraph("Resume Analysis Report", styles["Heading2"])
+        Paragraph("Resume Analysis Report", subtitle_style)
     )
-
-    content.append(Spacer(1, 10))
 
     content.append(
         HRFlowable(
             width="100%",
             thickness=1,
-            color=colors.lightgrey
+            color=colors.HexColor("#CBD5E1")
         )
     )
 
-    content.append(Spacer(1, 12))
+    content.append(Spacer(1, 7))
 
+    # Summary
     content.append(
         Paragraph(
-            f"<b>Resume Match Score:</b> {float(result['score']):.2f}%",
+            f"<b>Resume Match Score:</b> "
+            f"{float(result['score']):.2f}%",
             body_style
         )
     )
 
     content.append(
         Paragraph(
-            f"<b>Resume Skills:</b> {len(result['resume_skills'])}",
+            f"<b>Total Resume Skills:</b> "
+            f"{len(result['resume_skills'])} "
+            f"&nbsp;&nbsp; "
+            f"<b>Matched Skills:</b> "
+            f"{len(result['matched_skills'])} "
+            f"&nbsp;&nbsp; "
+            f"<b>Skills to Improve:</b> "
+            f"{len(result['missing_skills'])}",
             body_style
         )
     )
 
-    content.append(
-        Paragraph(
-            f"<b>Matched Skills:</b> {len(result['matched_skills'])}",
-            body_style
-        )
-    )
-
-    content.append(
-        Paragraph(
-            f"<b>Missing Skills:</b> {len(result['missing_skills'])}",
-            body_style
-        )
-    )
-
+    # All report sections
     sections = [
         ("Matched Skills", result["matched_skills"]),
         ("Skills to Improve", result["missing_skills"]),
-        ("Skills Found in Resume", result["resume_skills"]),
+        ("Skills Found in Your Resume", result["resume_skills"]),
         ("AI Recommendations", result["recommendations"])
     ]
 
@@ -232,8 +256,10 @@ def download_report():
         )
 
         if items:
-            for item in items:
 
+            safe_items = []
+
+            for item in items:
                 safe_item = (
                     str(item)
                     .replace("&", "&amp;")
@@ -241,27 +267,52 @@ def download_report():
                     .replace(">", "&gt;")
                 )
 
-                content.append(
-                    Paragraph("• " + safe_item, body_style)
+                safe_items.append(safe_item)
+
+            content.append(
+                Paragraph(
+                    " &nbsp; | &nbsp; ".join(safe_items),
+                    body_style
                 )
+            )
 
         else:
             content.append(
                 Paragraph("No items identified.", body_style)
             )
 
-    content.append(Spacer(1, 18))
+    content.append(Spacer(1, 8))
 
     content.append(
-        Paragraph(
-            "<b>Disclaimer:</b> This score is an indicative comparison "
-            "based on identified skills and text similarity. "
-            "It does not predict hiring decisions.",
-            body_style
+        HRFlowable(
+            width="100%",
+            thickness=0.7,
+            color=colors.HexColor("#CBD5E1")
         )
     )
 
-    document.build(content)
+    content.append(Spacer(1, 5))
+
+    content.append(
+        Paragraph(
+            "<b>Disclaimer:</b> This score is an indicative "
+            "comparison based on identified skills and text similarity. "
+            "It does not predict hiring decisions.",
+            small_style
+        )
+    )
+
+    # Automatically shrink the complete report to fit one A4 page
+    one_page_content = KeepInFrame(
+        document.width,
+        document.height,
+        content,
+        mode="shrink",
+        hAlign="LEFT",
+        vAlign="TOP"
+    )
+
+    document.build([one_page_content])
 
     buffer.seek(0)
 
